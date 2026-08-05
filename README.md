@@ -894,12 +894,14 @@ const Tickets = () => {
 export default Tickets;
 
 #Parte 8
-import { createClient } from '@supabase/supabase-js';
+import axios from 'axios';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const api = axios.create({
+  baseURL: 'http://localhost:10643/api',
+});
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export default api;
+
 
 #Parte 9
 import React from 'react';
@@ -959,6 +961,9 @@ function App() {
 }
 
 export default App;
+
+
+
 
 #Parte 10
       "name": "fronted-test",
