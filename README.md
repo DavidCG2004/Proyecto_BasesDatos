@@ -1,19 +1,20 @@
-# Proyecto_BasesDatos
+#Proyecto base de datos
 
-
-#Parte 1
+## Parte 1 
 import React, { createContext, useState, useEffect, useContext } from 'react';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
+    setLoading(false);
   }, []);
 
   const login = (userData) => {
@@ -27,19 +28,19 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
+      {!loading && children}
     </AuthContext.Provider>
   );
 };
 
 export const useAuth = () => useContext(AuthContext);
 
-#Parte 2
+##Parte 2
 import React from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Users, UserCog, Ticket, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, ShoppingCart, Package, LogOut } from 'lucide-react';
 
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
@@ -53,63 +54,57 @@ const DashboardLayout = () => {
 
   const navItems = [
     { path: '/dashboard', label: 'Inicio', icon: <LayoutDashboard size={20} /> },
-    { path: '/dashboard/clientes', label: 'Clientes', icon: <Users size={20} /> },
-    { path: '/dashboard/tecnicos', label: 'Técnicos', icon: <UserCog size={20} /> },
-    { path: '/dashboard/tickets', label: 'Tickets', icon: <Ticket size={20} /> },
+    { path: '/dashboard/productos', label: 'Productos', icon: <Package size={20} /> },
+    { path: '/dashboard/clientes', label: 'Clientes (Users)', icon: <Users size={20} /> },
+    { path: '/dashboard/pedidos', label: 'Pedidos (Carts)', icon: <ShoppingCart size={20} /> },
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--bg-color)' }}>
+    <div className="flex min-h-screen bg-[#111111]">
       {/* Sidebar */}
-      <aside className="glass-panel" style={{ width: '260px', margin: '1rem', display: 'flex', flexDirection: 'column', borderRadius: '16px' }}>
-        <div style={{ padding: '2rem 1.5rem', borderBottom: '1px solid var(--glass-border)' }}>
-          <h2 style={{ fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--accent-color)', boxShadow: '0 0 10px var(--accent-color)' }}></div>
-            Sistema Tickets
+      <aside className="glass w-64 m-3 flex flex-col rounded-xl">
+        <div className="p-6 border-b border-white/[0.06]">
+          <h2 className="text-lg font-semibold flex items-center gap-3">
+            <div className="w-2.5 h-2.5 rounded-full bg-[#e5e5e5] shadow-[0_0_8px_rgba(229,229,229,0.5)]"></div>
+            TuTi Store Admin
           </h2>
         </div>
-
-        <div style={{ padding: '1.5rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
+        
+        <div className="p-4 flex flex-col gap-1 flex-1">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  padding: '0.875rem 1rem',
-                  borderRadius: '8px',
-                  textDecoration: 'none',
-                  color: isActive ? 'white' : 'var(--text-secondary)',
-                  backgroundColor: isActive ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-                  fontWeight: isActive ? '500' : '400',
-                  borderLeft: isActive ? '3px solid var(--accent-color)' : '3px solid transparent',
-                  transition: 'var(--transition)'
-                }}
+                className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-colors border-l-[3px] ${
+                  isActive
+                    ? 'text-white bg-white/[0.06] font-medium border-[#e5e5e5]'
+                    : 'text-[#888888] border-transparent hover:text-[#fafafa] hover:bg-white/[0.03]'
+                }`}
               >
-                {React.cloneElement(item.icon, { color: isActive ? 'var(--accent-color)' : 'currentColor' })}
+                {React.cloneElement(item.icon, { 
+                  className: isActive ? 'text-[#e5e5e5]' : 'text-current' 
+                })}
                 {item.label}
               </Link>
             );
           })}
         </div>
 
-        <div style={{ padding: '1.5rem', borderTop: '1px solid var(--glass-border)' }}>
-          <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: 'var(--accent-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
-              {user?.nombre?.charAt(0) || 'U'}
+        <div className="p-4 border-t border-white/[0.06]">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-[#222222] flex items-center justify-center overflow-hidden">
+              <img src={user?.image} alt={user?.username} className="w-full h-full rounded-full object-cover" />
             </div>
-            <div>
-              <div style={{ fontSize: '0.9rem', fontWeight: '500' }}>{user?.nombre}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Administrador</div>
+            <div className="overflow-hidden">
+              <div className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</div>
+              <div className="text-xs text-[#666666]">{user?.email}</div>
             </div>
           </div>
           <button 
             onClick={handleLogout}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', width: '100%', padding: '0.75rem', borderRadius: '8px', border: 'none', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger-color)', cursor: 'pointer', transition: 'var(--transition)', fontWeight: '500' }}
+            className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg bg-[rgba(248,113,113,0.08)] text-[#f87171] hover:bg-[rgba(248,113,113,0.15)] transition-colors cursor-pointer text-sm font-medium border-none"
           >
             <LogOut size={18} />
             Cerrar Sesión
@@ -118,7 +113,7 @@ const DashboardLayout = () => {
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, padding: '2rem 2rem 2rem 1rem', overflowY: 'auto' }}>
+      <main className="flex-1 p-6 pl-3 overflow-y-auto">
         <Outlet />
       </main>
     </div>
@@ -127,211 +122,182 @@ const DashboardLayout = () => {
 
 export default DashboardLayout;
 
-#Parte 3
+
+##Parte 3
 import React, { useState, useEffect } from 'react';
 import api from '../api';
-import { Plus, Edit2, Trash2, X } from 'lucide-react';
 
 const Clientes = () => {
   const [clientes, setClientes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
 
-  const initialFormState = { 
-    id: '', 
-    nombre: '', 
-    apellido: '', 
-    cedula: '', 
-    fecha_nacimiento: '', 
-    ciudad: '', 
-    direccion: '', 
-    telefono: '', 
-    email: '', 
-    dependencia: '' 
-  };
-
-  const [formData, setFormData] = useState(initialFormState);
-
-  const fetchClientes = async () => {
-    try {
-      const response = await api.get('/clientes');
-      setClientes(response.data);
-    } catch (error) {
-      console.error('Error fetching clientes:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Estados para CRUD
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    city: ''
+  });
 
   useEffect(() => {
+    const fetchClientes = async () => {
+      try {
+        const response = await api.get('/users');
+        setClientes(response.data.users);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchClientes();
   }, []);
 
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
   const openModal = (cliente = null) => {
     if (cliente) {
-      setFormData(cliente);
+      setEditingId(cliente.id);
+      setFormData({
+        firstName: cliente.firstName,
+        lastName: cliente.lastName,
+        email: cliente.email,
+        phone: cliente.phone,
+        city: cliente.address?.city || ''
+      });
     } else {
-      setFormData(initialFormState);
+      setEditingId(null);
+      setFormData({ firstName: '', lastName: '', email: '', phone: '', city: '' });
     }
-    setModalOpen(true);
+    setIsModalOpen(true);
   };
 
-  const handleSubmit = async (e) => {
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingId(null);
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      if (formData.id) {
-        await api.put(`/clientes/${formData.id}`, formData);
-      } else {
-        const { id, ...dataToCreate } = formData;
-        await api.post('/clientes', dataToCreate);
-      }
-      setModalOpen(false);
-      fetchClientes();
-    } catch (error) {
-      console.error('Error saving cliente:', error);
-      alert('Hubo un error al guardar: ' + (error.response?.data?.message || error.message));
+    if (editingId) {
+      setClientes(clientes.map(c => 
+        c.id === editingId 
+          ? { ...c, firstName: formData.firstName, lastName: formData.lastName, email: formData.email, phone: formData.phone, address: { ...c.address, city: formData.city } }
+          : c
+      ));
+    } else {
+      const newCliente = {
+        id: Date.now(),
+        image: null,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        address: { city: formData.city }
+      };
+      setClientes([newCliente, ...clientes]);
     }
+    closeModal();
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('¿Estás seguro de eliminar este cliente?')) {
-      try {
-        await api.delete(`/clientes/${id}`);
-        fetchClientes();
-      } catch (error) {
-        console.error('Error deleting cliente:', error);
-        alert('Hubo un error al eliminar');
-      }
+  const handleDelete = (id) => {
+    if(window.confirm('¿Eliminar cliente?')) {
+      setClientes(clientes.filter(c => c.id !== id));
     }
-  };
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   return (
-    <div style={{ animation: 'modalEnter 0.4s ease-out' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+    <div className="animate-fade-in">
+      <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Clientes</h1>
-          <p className="text-muted">Gestión de base de datos de clientes</p>
+          <h1 className="text-2xl font-semibold mb-1">Clientes</h1>
+          <p className="text-[#888888] text-sm">Listado de usuarios (Mock CRUD)</p>
         </div>
-        <button className="btn btn-primary" onClick={() => openModal()}>
-          <Plus size={18} /> Nuevo Cliente
+        <button
+          className="px-5 py-2.5 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer text-sm"
+          onClick={() => openModal()}
+        >
+          + Nuevo Cliente
         </button>
       </div>
 
-      <div className="glass-panel" style={{ padding: '1rem' }}>
+      <div className="glass p-1">
         {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Cargando...</div>
+          <div className="py-12 text-center text-[#888888]">Cargando clientes...</div>
         ) : (
-          <div className="table-container">
-            <table>
+          <div className="overflow-x-auto rounded-xl">
+            <table className="w-full text-left">
               <thead>
                 <tr>
-                  <th>Cédula</th>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Email</th>
-                  <th>Dependencia</th>
-                  <th style={{ textAlign: 'right' }}>Acciones</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Avatar</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Nombre</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Email</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Teléfono</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Ciudad</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                {clientes.length > 0 ? (
-                  clientes.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.cedula}</td>
-                      <td>{c.nombre}</td>
-                      <td>{c.apellido}</td>
-                      <td>{c.email}</td>
-                      <td>{c.dependencia}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button 
-                          onClick={() => openModal(c)}
-                          style={{ background: 'transparent', border: 'none', color: 'var(--accent-color)', cursor: 'pointer', marginRight: '1rem' }}>
-                          <Edit2 size={18} />
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(c.id)}
-                          style={{ background: 'transparent', border: 'none', color: 'var(--danger-color)', cursor: 'pointer' }}>
-                          <Trash2 size={18} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>No hay clientes registrados</td>
+                {clientes.map(cliente => (
+                  <tr key={cliente.id} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="p-4 border-b border-white/[0.04] text-sm">
+                      <img src={cliente.image} alt={cliente.firstName} className="w-10 h-10 rounded-full bg-white/10" />
+                    </td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm font-medium">{cliente.firstName} {cliente.lastName}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{cliente.email}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{cliente.phone}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{cliente.address?.city}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm">
+                      <button className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer mr-2" onClick={() => openModal(cliente)}>Editar</button>
+                      <button className="text-xs px-3 py-1.5 rounded-lg bg-[rgba(248,113,113,0.1)] text-[#f87171] hover:bg-[rgba(248,113,113,0.2)] transition-colors cursor-pointer" onClick={() => handleDelete(cliente.id)}>Eliminar</button>
+                    </td>
                   </tr>
-                )}
+                ))}
               </tbody>
             </table>
           </div>
         )}
       </div>
 
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="glass-panel modal-content" style={{ maxWidth: '700px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.25rem' }}>{formData.id ? 'Editar Cliente' : 'Nuevo Cliente'}</h3>
-              <button onClick={() => setModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                <X size={20} />
-              </button>
-            </div>
-
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="glass w-full max-w-lg p-8 animate-fade-in">
+            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Editar Cliente' : 'Nuevo Cliente'}</h2>
             <form onSubmit={handleSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div className="form-group">
-                  <label className="form-label">Cédula</label>
-                  <input type="text" name="cedula" className="form-input" value={formData.cedula} onChange={handleChange} required />
+              <div className="flex gap-4">
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Nombre</label>
+                  <input type="text" name="firstName" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.firstName} onChange={handleInputChange} required />
                 </div>
-                <div className="form-group">
-                  <label className="form-label">Email</label>
-                  <input type="email" name="email" className="form-input" value={formData.email} onChange={handleChange} required />
-                </div>
-                
-                <div className="form-group">
-                  <label className="form-label">Nombre</label>
-                  <input type="text" name="nombre" className="form-input" value={formData.nombre} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Apellido</label>
-                  <input type="text" name="apellido" className="form-input" value={formData.apellido} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Fecha de Nacimiento</label>
-                  <input type="date" name="fecha_nacimiento" className="form-input" value={formData.fecha_nacimiento} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Teléfono</label>
-                  <input type="text" name="telefono" className="form-input" value={formData.telefono} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Ciudad</label>
-                  <input type="text" name="ciudad" className="form-input" value={formData.ciudad} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Dirección</label>
-                  <input type="text" name="direccion" className="form-input" value={formData.direccion} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label className="form-label">Dependencia</label>
-                  <input type="text" name="dependencia" className="form-input" value={formData.dependencia} onChange={handleChange} required />
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Apellido</label>
+                  <input type="text" name="lastName" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.lastName} onChange={handleInputChange} required />
                 </div>
               </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                <button type="button" className="btn" style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }} onClick={() => setModalOpen(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  {formData.id ? 'Actualizar' : 'Guardar'}
-                </button>
+              <div className="mb-4">
+                <label className="block mb-2 text-sm text-[#888888] font-medium">Email</label>
+                <input type="email" name="email" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.email} onChange={handleInputChange} required />
+              </div>
+              <div className="flex gap-4">
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Teléfono</label>
+                  <input type="text" name="phone" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.phone} onChange={handleInputChange} />
+                </div>
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Ciudad</label>
+                  <input type="text" name="city" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.city} onChange={handleInputChange} />
+                </div>
+              </div>
+              <div className="flex gap-3 mt-6">
+                <button type="button" className="flex-1 py-3 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer font-medium" onClick={closeModal}>Cancelar</button>
+                <button type="submit" className="flex-1 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer">{editingId ? 'Guardar' : 'Añadir'}</button>
               </div>
             </form>
           </div>
@@ -343,51 +309,55 @@ const Clientes = () => {
 
 export default Clientes;
 
-#Parte 4
+
+##Parte 4
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Package, Users, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
   const { user } = useAuth();
 
   return (
-    <div style={{ animation: 'modalEnter 0.4s ease-out' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Hola, {user?.nombre || 'Usuario'}</h1>
-        <p className="text-muted">Bienvenido al panel de administración del Sistema de Tickets.</p>
+    <div className="animate-fade-in">
+      <header className="mb-8">
+        <h1 className="text-3xl font-semibold mb-2">Hola, {user?.firstName}</h1>
+        <p className="text-[#888888]">Bienvenido al panel de administración de TuTi Store.</p>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         
-        {/* Card 1 */}
-        <div className="glass-panel" style={{ padding: '2rem', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', borderRadius: '50%', background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0) 100%)' }}></div>
-          <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Gestión de Clientes</h3>
-          <p className="text-muted" style={{ marginBottom: '1.5rem', lineHeight: '1.5' }}>Administra la base de datos de clientes, registra nuevos y mantén su información actualizada.</p>
-          <Link to="/dashboard/clientes" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-color)', textDecoration: 'none', fontWeight: '500' }}>
+        {/* Card Productos */}
+        <div className="glass p-7 relative overflow-hidden">
+          <div className="absolute -top-5 -right-5 w-24 h-24 rounded-full bg-gradient-to-br from-white/10 to-transparent"></div>
+          <Package size={32} className="text-[#e5e5e5] mb-4" />
+          <h3 className="text-lg font-semibold mb-3">Gestión de Productos</h3>
+          <p className="text-[#888888] mb-5 leading-relaxed text-sm">Revisa el catálogo de productos disponibles en la tienda TuTi.</p>
+          <Link to="/dashboard/productos" className="inline-flex items-center gap-2 text-[#e5e5e5] font-medium hover:text-white transition-colors text-sm">
+            Ir a Productos <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        {/* Card Clientes */}
+        <div className="glass p-7 relative overflow-hidden">
+          <div className="absolute -top-5 -right-5 w-24 h-24 rounded-full bg-gradient-to-br from-[rgba(163,230,53,0.15)] to-transparent"></div>
+          <Users size={32} className="text-[#a3e635] mb-4" />
+          <h3 className="text-lg font-semibold mb-3">Gestión de Clientes</h3>
+          <p className="text-[#888888] mb-5 leading-relaxed text-sm">Controla los usuarios registrados en la plataforma.</p>
+          <Link to="/dashboard/clientes" className="inline-flex items-center gap-2 text-[#a3e635] font-medium hover:brightness-125 transition-all text-sm">
             Ir a Clientes <ArrowRight size={16} />
           </Link>
         </div>
 
-        {/* Card 2 */}
-        <div className="glass-panel" style={{ padding: '2rem', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', borderRadius: '50%', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0) 100%)' }}></div>
-          <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Gestión de Técnicos</h3>
-          <p className="text-muted" style={{ marginBottom: '1.5rem', lineHeight: '1.5' }}>Controla el personal técnico disponible para la asignación de tickets y soporte.</p>
-          <Link to="/dashboard/tecnicos" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-color)', textDecoration: 'none', fontWeight: '500' }}>
-            Ir a Técnicos <ArrowRight size={16} />
-          </Link>
-        </div>
-
-        {/* Card 3 */}
-        <div className="glass-panel" style={{ padding: '2rem', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', borderRadius: '50%', background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0) 100%)' }}></div>
-          <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Sistema de Tickets</h3>
-          <p className="text-muted" style={{ marginBottom: '1.5rem', lineHeight: '1.5' }}>Crea, visualiza y administra los tickets de soporte asignándolos a clientes y técnicos.</p>
-          <Link to="/dashboard/tickets" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-color)', textDecoration: 'none', fontWeight: '500' }}>
-            Ir a Tickets <ArrowRight size={16} />
+        {/* Card Pedidos */}
+        <div className="glass p-7 relative overflow-hidden">
+          <div className="absolute -top-5 -right-5 w-24 h-24 rounded-full bg-gradient-to-br from-[rgba(251,191,36,0.15)] to-transparent"></div>
+          <ShoppingCart size={32} className="text-[#fbbf24] mb-4" />
+          <h3 className="text-lg font-semibold mb-3">Gestión de Pedidos</h3>
+          <p className="text-[#888888] mb-5 leading-relaxed text-sm">Administra los carritos de compras y pedidos recientes.</p>
+          <Link to="/dashboard/pedidos" className="inline-flex items-center gap-2 text-[#fbbf24] font-medium hover:brightness-125 transition-all text-sm">
+            Ir a Pedidos <ArrowRight size={16} />
           </Link>
         </div>
 
@@ -398,7 +368,7 @@ const Dashboard = () => {
 
 export default Dashboard;
 
-#Parte 5
+##Parte 5 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -406,8 +376,8 @@ import api from '../api';
 import { LogIn, User, Lock } from 'lucide-react';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('emilys');
+  const [password, setPassword] = useState('emilyspass');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -419,8 +389,8 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await api.post('/auth/login', { email, password });
-      login(response.data.user);
+      const response = await api.post('/auth/login', { username, password });
+      login(response.data);
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Error al iniciar sesión');
@@ -430,52 +400,50 @@ const Login = () => {
   };
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)' }}>
-      <div className="glass-panel" style={{ padding: '3rem', width: '100%', maxWidth: '420px', textAlign: 'center' }}>
-        <div style={{ marginBottom: '2rem' }}>
-          <div style={{ display: 'inline-flex', padding: '1rem', borderRadius: '50%', background: 'rgba(59, 130, 246, 0.1)', marginBottom: '1rem' }}>
-            <LogIn size={40} color="var(--accent-color)" />
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#111111] to-[#1a1a1a]">
+      <div className="glass p-10 w-full max-w-md text-center animate-fade-in">
+        <div className="mb-8">
+          <div className="inline-flex p-4 rounded-full bg-white/[0.06] mb-4">
+            <LogIn size={40} className="text-[#e5e5e5]" />
           </div>
-          <h2 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Bienvenido de nuevo</h2>
-          <p className="text-muted">Inicia sesión para continuar al sistema</p>
+          <h2 className="text-2xl font-semibold mb-2">Bienvenido a TuTi</h2>
+          <p className="text-[#888888]">Inicia sesión con credenciales DummyJSON</p>
         </div>
 
         {error && (
-          <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger-color)', padding: '0.75rem', borderRadius: '8px', marginBottom: '1.5rem', fontSize: '0.9rem', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+          <div className="bg-[rgba(248,113,113,0.1)] text-[#f87171] px-4 py-3 rounded-lg mb-6 text-sm border border-[rgba(248,113,113,0.2)]">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
-          <div className="form-group">
-            <label className="form-label">Correo Electrónico</label>
-            <div style={{ position: 'relative' }}>
-              <div style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', left: '12px', color: 'var(--text-secondary)' }}>
+        <form onSubmit={handleSubmit} className="text-left">
+          <div className="mb-5">
+            <label className="block mb-2 text-sm text-[#888888] font-medium">Usuario</label>
+            <div className="relative">
+              <div className="absolute top-1/2 -translate-y-1/2 left-3 text-[#666666]">
                 <User size={18} />
               </div>
               <input
-                type="email"
-                className="form-input"
-                style={{ width: '100%', paddingLeft: '2.5rem' }}
-                placeholder="tu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] pl-10 pr-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors"
+                placeholder="emilys"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 required
               />
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Contraseña</label>
-            <div style={{ position: 'relative' }}>
-              <div style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', left: '12px', color: 'var(--text-secondary)' }}>
+          <div className="mb-5">
+            <label className="block mb-2 text-sm text-[#888888] font-medium">Contraseña</label>
+            <div className="relative">
+              <div className="absolute top-1/2 -translate-y-1/2 left-3 text-[#666666]">
                 <Lock size={18} />
               </div>
               <input
                 type="password"
-                className="form-input"
-                style={{ width: '100%', paddingLeft: '2.5rem' }}
-                placeholder="••••••••"
+                className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] pl-10 pr-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors"
+                placeholder="emilyspass"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -483,7 +451,11 @@ const Login = () => {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
+          <button
+            type="submit"
+            className="w-full mt-3 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer disabled:opacity-50"
+            disabled={loading}
+          >
             {loading ? 'Iniciando...' : 'Iniciar Sesión'}
           </button>
         </form>
@@ -494,394 +466,185 @@ const Login = () => {
 
 export default Login;
 
-#Parte 6
+##Parte 6
 import React, { useState, useEffect } from 'react';
 import api from '../api';
-import { Plus, Edit2, Trash2, X } from 'lucide-react';
 
-const Tecnicos = () => {
-  const [tecnicos, setTecnicos] = useState([]);
+const Pedidos = () => {
+  const [pedidos, setPedidos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
 
-  const initialFormState = { 
-    id: '', 
-    nombre: '', 
-    apellido: '', 
-    cedula: '', 
-    fecha_nacimiento: '', 
-    ciudad: '', 
-    direccion: '', 
-    telefono: '', 
-    email: '', 
-    genero: '' 
-  };
-
-  const [formData, setFormData] = useState(initialFormState);
-
-  const fetchTecnicos = async () => {
-    try {
-      const response = await api.get('/tecnicos');
-      setTecnicos(response.data);
-    } catch (error) {
-      console.error('Error fetching tecnicos:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Estados para CRUD
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    userId: '',
+    totalProducts: '',
+    totalQuantity: '',
+    total: ''
+  });
 
   useEffect(() => {
-    fetchTecnicos();
-  }, []);
-
-  const openModal = (tecnico = null) => {
-    if (tecnico) {
-      setFormData(tecnico);
-    } else {
-      setFormData(initialFormState);
-    }
-    setModalOpen(true);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      if (formData.id) {
-        await api.put(`/tecnicos/${formData.id}`, formData);
-      } else {
-        const { id, ...dataToCreate } = formData;
-        await api.post('/tecnicos', dataToCreate);
-      }
-      setModalOpen(false);
-      fetchTecnicos();
-    } catch (error) {
-      console.error('Error saving tecnico:', error);
-      alert('Hubo un error al guardar: ' + (error.response?.data?.message || error.message));
-    }
-  };
-
-  const handleDelete = async (id) => {
-    if (window.confirm('¿Estás seguro de eliminar este técnico?')) {
+    const fetchPedidos = async () => {
       try {
-        await api.delete(`/tecnicos/${id}`);
-        fetchTecnicos();
+        const response = await api.get('/carts');
+        setPedidos(response.data.carts);
       } catch (error) {
-        console.error('Error deleting tecnico:', error);
-        alert('Hubo un error al eliminar');
+        console.error('Error fetching carts:', error);
+      } finally {
+        setLoading(false);
       }
-    }
-  };
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  return (
-    <div style={{ animation: 'modalEnter 0.4s ease-out' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Técnicos</h1>
-          <p className="text-muted">Gestión del personal técnico</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => openModal()}>
-          <Plus size={18} /> Nuevo Técnico
-        </button>
-      </div>
-
-      <div className="glass-panel" style={{ padding: '1rem' }}>
-        {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Cargando...</div>
-        ) : (
-          <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cédula</th>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Email</th>
-                  <th>Género</th>
-                  <th style={{ textAlign: 'right' }}>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tecnicos.length > 0 ? (
-                  tecnicos.map((t) => (
-                    <tr key={t.id}>
-                      <td>{t.cedula}</td>
-                      <td>{t.nombre}</td>
-                      <td>{t.apellido}</td>
-                      <td>{t.email}</td>
-                      <td>{t.genero}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button 
-                          onClick={() => openModal(t)}
-                          style={{ background: 'transparent', border: 'none', color: 'var(--accent-color)', cursor: 'pointer', marginRight: '1rem' }}>
-                          <Edit2 size={18} />
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(t.id)}
-                          style={{ background: 'transparent', border: 'none', color: 'var(--danger-color)', cursor: 'pointer' }}>
-                          <Trash2 size={18} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>No hay técnicos registrados</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="glass-panel modal-content" style={{ maxWidth: '700px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.25rem' }}>{formData.id ? 'Editar Técnico' : 'Nuevo Técnico'}</h3>
-              <button onClick={() => setModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div className="form-group">
-                  <label className="form-label">Cédula</label>
-                  <input type="text" name="cedula" className="form-input" value={formData.cedula} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Email</label>
-                  <input type="email" name="email" className="form-input" value={formData.email} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Nombre</label>
-                  <input type="text" name="nombre" className="form-input" value={formData.nombre} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Apellido</label>
-                  <input type="text" name="apellido" className="form-input" value={formData.apellido} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Fecha de Nacimiento</label>
-                  <input type="date" name="fecha_nacimiento" className="form-input" value={formData.fecha_nacimiento} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Teléfono</label>
-                  <input type="text" name="telefono" className="form-input" value={formData.telefono} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Ciudad</label>
-                  <input type="text" name="ciudad" className="form-input" value={formData.ciudad} onChange={handleChange} required />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Dirección</label>
-                  <input type="text" name="direccion" className="form-input" value={formData.direccion} onChange={handleChange} required />
-                </div>
-
-                <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label className="form-label">Género</label>
-                  <select name="genero" className="form-input" value={formData.genero} onChange={handleChange} required>
-                    <option value="">Selecciona un género</option>
-                    <option value="Masculino">Masculino</option>
-                    <option value="Femenino">Femenino</option>
-                    <option value="Otro">Otro</option>
-                  </select>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                <button type="button" className="btn" style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }} onClick={() => setModalOpen(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  {formData.id ? 'Actualizar' : 'Guardar'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default Tecnicos;
-
-#Parte 7
-import React, { useState, useEffect } from 'react';
-import api from '../api';
-import { Plus, X } from 'lucide-react';
-
-const Tickets = () => {
-  const [tickets, setTickets] = useState([]);
-  const [clientes, setClientes] = useState([]);
-  const [tecnicos, setTecnicos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [formData, setFormData] = useState({ codigo: '', descripcion: '', id_cliente: '', id_tecnico: '' });
-
-  const fetchData = async () => {
-    try {
-      const [resTickets, resClientes, resTecnicos] = await Promise.all([
-        api.get('/tickets'),
-        api.get('/clientes'),
-        api.get('/tecnicos')
-      ]);
-      setTickets(resTickets.data);
-      setClientes(resClientes.data);
-      setTecnicos(resTecnicos.data);
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
+    };
+    fetchPedidos();
   }, []);
 
-  const openModal = () => {
-    setFormData({ codigo: '', descripcion: '', id_cliente: '', id_tecnico: '' });
-    setModalOpen(true);
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
   };
 
-  const handleSubmit = async (e) => {
+  const openModal = (pedido = null) => {
+    if (pedido) {
+      setEditingId(pedido.id);
+      setFormData({
+        userId: pedido.userId,
+        totalProducts: pedido.totalProducts,
+        totalQuantity: pedido.totalQuantity,
+        total: pedido.total
+      });
+    } else {
+      setEditingId(null);
+      setFormData({ userId: '', totalProducts: '', totalQuantity: '', total: '' });
+    }
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingId(null);
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      await api.post('/tickets', formData);
-      setModalOpen(false);
-      fetchData();
-    } catch (error) {
-      console.error('Error saving ticket:', error);
-      alert('Hubo un error al guardar');
+    const parsedTotal = Number(formData.total);
+    const discountedTotal = (parsedTotal * 0.9).toFixed(2);
+
+    if (editingId) {
+      setPedidos(pedidos.map(p => 
+        p.id === editingId 
+          ? { 
+              ...p, 
+              userId: Number(formData.userId), 
+              totalProducts: Number(formData.totalProducts), 
+              totalQuantity: Number(formData.totalQuantity), 
+              total: parsedTotal,
+              discountedTotal: Number(discountedTotal)
+            }
+          : p
+      ));
+    } else {
+      const newPedido = {
+        id: Date.now(),
+        userId: Number(formData.userId),
+        totalProducts: Number(formData.totalProducts),
+        totalQuantity: Number(formData.totalQuantity),
+        total: parsedTotal,
+        discountedTotal: Number(discountedTotal)
+      };
+      setPedidos([newPedido, ...pedidos]);
+    }
+    closeModal();
+  };
+
+  const handleDelete = (id) => {
+    if(window.confirm('¿Eliminar pedido?')) {
+      setPedidos(pedidos.filter(p => p.id !== id));
     }
   };
 
   return (
-    <div style={{ animation: 'modalEnter 0.4s ease-out' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+    <div className="animate-fade-in">
+      <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Tickets</h1>
-          <p className="text-muted">Registro de incidentes y asistencias</p>
+          <h1 className="text-2xl font-semibold mb-1">Pedidos</h1>
+          <p className="text-[#888888] text-sm">Listado de carritos de compras (Mock CRUD)</p>
         </div>
-        <button className="btn btn-primary" onClick={openModal}>
-          <Plus size={18} /> Nuevo Ticket
+        <button
+          className="px-5 py-2.5 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer text-sm"
+          onClick={() => openModal()}
+        >
+          + Nuevo Pedido
         </button>
       </div>
 
-      <div className="glass-panel" style={{ padding: '1rem' }}>
+      <div className="glass p-1">
         {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Cargando...</div>
+          <div className="py-12 text-center text-[#888888]">Cargando pedidos...</div>
         ) : (
-          <div className="table-container">
-            <table>
+          <div className="overflow-x-auto rounded-xl">
+            <table className="w-full text-left">
               <thead>
                 <tr>
-                  <th>Código</th>
-                  <th>Descripción</th>
-                  <th>Cliente</th>
-                  <th>Técnico</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">ID Pedido</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">ID Usuario</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Total Productos</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Cantidad Total</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Precio Original</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Precio con Descuento</th>
+                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                {tickets.length > 0 ? (
-                  tickets.map((t) => (
-                    <tr key={t.id}>
-                      <td style={{ fontWeight: '500', color: 'var(--accent-color)' }}>{t.codigo}</td>
-                      <td>{t.descripcion}</td>
-                      <td>{t.Cliente ? `${t.Cliente.nombre} ${t.Cliente.apellido}` : t.id_cliente}</td>
-                      <td>{t.Tecnico ? `${t.Tecnico.nombre} ${t.Tecnico.apellido}` : t.id_tecnico}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>No hay tickets registrados</td>
+                {pedidos.map(pedido => (
+                  <tr key={pedido.id} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="p-4 border-b border-white/[0.04] text-sm font-semibold text-[#e5e5e5]">#{pedido.id}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{pedido.userId}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{pedido.totalProducts}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{pedido.totalQuantity}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm line-through text-[#666666]">${pedido.total}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm font-semibold text-[#a3e635]">${pedido.discountedTotal}</td>
+                    <td className="p-4 border-b border-white/[0.04] text-sm">
+                      <button className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer mr-2" onClick={() => openModal(pedido)}>Editar</button>
+                      <button className="text-xs px-3 py-1.5 rounded-lg bg-[rgba(248,113,113,0.1)] text-[#f87171] hover:bg-[rgba(248,113,113,0.2)] transition-colors cursor-pointer" onClick={() => handleDelete(pedido.id)}>Eliminar</button>
+                    </td>
                   </tr>
-                )}
+                ))}
               </tbody>
             </table>
           </div>
         )}
       </div>
 
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="glass-panel modal-content">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.25rem' }}>Nuevo Ticket</h3>
-              <button onClick={() => setModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                <X size={20} />
-              </button>
-            </div>
-
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="glass w-full max-w-lg p-8 animate-fade-in">
+            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Editar Pedido' : 'Nuevo Pedido'}</h2>
             <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label className="form-label">Código</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={formData.codigo}
-                  onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
-                  required
-                />
+              <div className="flex gap-4">
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">ID del Usuario</label>
+                  <input type="number" name="userId" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.userId} onChange={handleInputChange} required />
+                </div>
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Total Productos</label>
+                  <input type="number" name="totalProducts" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.totalProducts} onChange={handleInputChange} required />
+                </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Descripción</label>
-                <textarea
-                  className="form-input"
-                  rows="3"
-                  value={formData.descripcion}
-                  onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-                  required
-                />
+              <div className="flex gap-4">
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Cantidad Total de Items</label>
+                  <input type="number" name="totalQuantity" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.totalQuantity} onChange={handleInputChange} required />
+                </div>
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Precio Original ($)</label>
+                  <input type="number" step="0.01" name="total" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.total} onChange={handleInputChange} required />
+                </div>
               </div>
-              
-              <div className="form-group">
-                <label className="form-label">Cliente</label>
-                <select 
-                  className="form-input" 
-                  value={formData.id_cliente}
-                  onChange={(e) => setFormData({ ...formData, id_cliente: e.target.value })}
-                  required
-                >
-                  <option value="">Seleccione un cliente</option>
-                  {clientes.map(c => (
-                    <option key={c.id} value={c.id}>{c.nombre} {c.apellido} - {c.cedula}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Técnico Asignado</label>
-                <select 
-                  className="form-input" 
-                  value={formData.id_tecnico}
-                  onChange={(e) => setFormData({ ...formData, id_tecnico: e.target.value })}
-                  required
-                >
-                  <option value="">Seleccione un técnico</option>
-                  {tecnicos.map(t => (
-                    <option key={t.id} value={t.id}>{t.nombre} {t.apellido}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                <button type="button" className="btn" style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }} onClick={() => setModalOpen(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  Crear Ticket
-                </button>
+              <p className="text-[#666666] text-xs -mt-2 mb-2">* El precio con descuento se calculará automáticamente (10%).</p>
+              <div className="flex gap-3 mt-6">
+                <button type="button" className="flex-1 py-3 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer font-medium" onClick={closeModal}>Cancelar</button>
+                <button type="submit" className="flex-1 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer">{editingId ? 'Guardar' : 'Crear'}</button>
               </div>
             </form>
           </div>
@@ -891,28 +654,221 @@ const Tickets = () => {
   );
 };
 
-export default Tickets;
+export default Pedidos;
 
-#Parte 8
+
+##Parte 7 
+import React, { useState, useEffect } from 'react';
+import api from '../api';
+
+const Productos = () => {
+  const [productos, setProductos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
+  // Estados para CRUD
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    title: '',
+    price: '',
+    stock: '',
+    description: ''
+  });
+
+  useEffect(() => {
+    const fetchProductos = async () => {
+      try {
+        const response = await api.get('/products');
+        setProductos(response.data.products);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProductos();
+  }, []);
+
+  // Handlers del formulario
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const openModal = (producto = null) => {
+    if (producto) {
+      setEditingId(producto.id);
+      setFormData({
+        title: producto.title,
+        price: producto.price,
+        stock: producto.stock,
+        description: producto.description
+      });
+    } else {
+      setEditingId(null);
+      setFormData({ title: '', price: '', stock: '', description: '' });
+    }
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingId(null);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (editingId) {
+      setProductos(productos.map(p => 
+        p.id === editingId 
+          ? { ...p, ...formData, price: Number(formData.price), stock: Number(formData.stock) } 
+          : p
+      ));
+    } else {
+      const newProduct = {
+        id: Date.now(),
+        thumbnail: null,
+        rating: 5.0,
+        ...formData,
+        price: Number(formData.price),
+        stock: Number(formData.stock)
+      };
+      setProductos([newProduct, ...productos]);
+    }
+    closeModal();
+  };
+
+  const handleDelete = (id) => {
+    if(window.confirm('¿Estás seguro de eliminar este producto?')) {
+      setProductos(productos.filter(p => p.id !== id));
+    }
+  };
+
+  return (
+    <div className="animate-fade-in">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-2xl font-semibold mb-1">Productos</h1>
+          <p className="text-[#888888] text-sm">Catálogo de productos (Mock CRUD)</p>
+        </div>
+        <button
+          className="px-5 py-2.5 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer text-sm"
+          onClick={() => openModal()}
+        >
+          + Nuevo Producto
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="py-12 text-center text-[#888888]">Cargando productos...</div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {productos.map(producto => (
+            <div key={producto.id} className="glass overflow-hidden flex flex-col">
+              <div className="h-48 bg-white/[0.03] flex items-center justify-center p-4">
+                <img src={producto.thumbnail} alt={producto.title} className="max-w-full max-h-full object-contain" />
+              </div>
+              <div className="p-5 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="text-sm font-semibold leading-tight">{producto.title}</h3>
+                  <span className="bg-[rgba(163,230,53,0.1)] text-[#a3e635] text-xs font-semibold px-2 py-0.5 rounded ml-2 whitespace-nowrap">
+                    ${producto.price}
+                  </span>
+                </div>
+                <p className="text-[#888888] text-xs flex-1 mb-3 leading-relaxed">
+                  {producto.description.substring(0, 80)}...
+                </p>
+                <div className="flex justify-between text-xs text-[#666666] mb-4">
+                  <span>Stock: {producto.stock}</span>
+                  <span>⭐ {producto.rating}</span>
+                </div>
+                <div className="flex gap-2 mt-auto">
+                  <button
+                    className="flex-1 py-2 text-xs rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer"
+                    onClick={() => openModal(producto)}
+                  >
+                    Editar
+                  </button>
+                  <button
+                    className="flex-1 py-2 text-xs rounded-lg bg-[rgba(248,113,113,0.1)] text-[#f87171] hover:bg-[rgba(248,113,113,0.2)] transition-colors cursor-pointer"
+                    onClick={() => handleDelete(producto.id)}
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Modal Form */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="glass w-full max-w-lg p-8 animate-fade-in">
+            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Editar Producto' : 'Añadir Producto'}</h2>
+            <form onSubmit={handleSubmit}>
+              <div className="mb-4">
+                <label className="block mb-2 text-sm text-[#888888] font-medium">Título</label>
+                <input type="text" name="title" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.title} onChange={handleInputChange} required />
+              </div>
+              <div className="flex gap-4">
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Precio ($)</label>
+                  <input type="number" step="0.01" name="price" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.price} onChange={handleInputChange} required />
+                </div>
+                <div className="mb-4 flex-1">
+                  <label className="block mb-2 text-sm text-[#888888] font-medium">Stock</label>
+                  <input type="number" name="stock" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.stock} onChange={handleInputChange} required />
+                </div>
+              </div>
+              <div className="mb-4">
+                <label className="block mb-2 text-sm text-[#888888] font-medium">Descripción</label>
+                <textarea name="description" rows="3" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors resize-none" value={formData.description} onChange={handleInputChange} required></textarea>
+              </div>
+              <div className="flex gap-3 mt-6">
+                <button type="button" className="flex-1 py-3 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer font-medium" onClick={closeModal}>Cancelar</button>
+                <button type="submit" className="flex-1 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer">{editingId ? 'Guardar Cambios' : 'Añadir'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Productos;
+
+##Parte 8
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:10643/api',
+  baseURL: 'https://dummyjson.com',
+});
+
+// Interceptor para agregar token (opcional, dummyjson permite GETs sin token)
+api.interceptors.request.use((config) => {
+  const user = JSON.parse(localStorage.getItem('user'));
+  if (user && user.token) {
+    config.headers.Authorization = `Bearer ${user.token}`;
+  }
+  return config;
 });
 
 export default api;
 
 
-#Parte 9
+##Parte 9
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import DashboardLayout from './layouts/DashboardLayout';
 import Dashboard from './pages/Dashboard';
+import Productos from './pages/Productos';
 import Clientes from './pages/Clientes';
-import Tecnicos from './pages/Tecnicos';
-import Tickets from './pages/Tickets';
+import Pedidos from './pages/Pedidos';
 import './index.css';
 
 const ProtectedRoute = ({ children }) => {
@@ -925,12 +881,12 @@ const ProtectedRoute = ({ children }) => {
 
 function AppRoutes() {
   const { user } = useAuth();
-
+  
   return (
     <Routes>
       <Route path="/" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
       <Route path="/login" element={!user ? <Login /> : <Navigate to="/dashboard" replace />} />
-
+      
       <Route 
         path="/dashboard" 
         element={
@@ -940,11 +896,11 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="productos" element={<Productos />} />
         <Route path="clientes" element={<Clientes />} />
-        <Route path="tecnicos" element={<Tecnicos />} />
-        <Route path="tickets" element={<Tickets />} />
+        <Route path="pedidos" element={<Pedidos />} />
       </Route>
-
+      
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -963,10 +919,8 @@ function App() {
 export default App;
 
 
-
-
-#Parte 10
-      "name": "fronted-test",
+##Parte 10
+      "name": "fronted-tuti",
       "version": "0.0.0",
       "dependencies": {
         "axios": "^1.19.0",
@@ -974,3 +928,24 @@ export default App;
         "react": "^19.2.8",
         "react-dom": "^19.2.8",
         "react-router-dom": "^7.18.2"
+      },
+      "devDependencies": {
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/react": "^19.2.17",
+        "@types/react-dom": "^19.2.3",
+        "@vitejs/plugin-react": "^6.0.4",
+        "oxlint": "^1.75.0",
+        "tailwindcss": "^4.3.3",
+        "vite": "^8.2.0"
+      }
+
+##Parte 12
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+
