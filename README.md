@@ -1,6 +1,4 @@
-#Proyecto base de datos
-
-## Parte 1 
+##Parte 1
 import React, { createContext, useState, useEffect, useContext } from 'react';
 
 const AuthContext = createContext();
@@ -36,14 +34,16 @@ export const AuthProvider = ({ children }) => {
 
 export const useAuth = () => useContext(AuthContext);
 
-##Parte 2
+
+#Parte 2 
+
 import React from 'react';
-import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Users, ShoppingCart, Package, LogOut } from 'lucide-react';
+import { LogOut, ArrowLeft } from 'lucide-react';
 
 const DashboardLayout = () => {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -52,68 +52,36 @@ const DashboardLayout = () => {
     navigate('/login');
   };
 
-  const navItems = [
-    { path: '/dashboard', label: 'Inicio', icon: <LayoutDashboard size={20} /> },
-    { path: '/dashboard/productos', label: 'Productos', icon: <Package size={20} /> },
-    { path: '/dashboard/clientes', label: 'Clientes (Users)', icon: <Users size={20} /> },
-    { path: '/dashboard/pedidos', label: 'Pedidos (Carts)', icon: <ShoppingCart size={20} /> },
-  ];
+  const isHome = location.pathname === '/dashboard';
 
   return (
-    <div className="flex min-h-screen bg-[#111111]">
-      {/* Sidebar */}
-      <aside className="glass w-64 m-3 flex flex-col rounded-xl">
-        <div className="p-6 border-b border-white/[0.06]">
-          <h2 className="text-lg font-semibold flex items-center gap-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#e5e5e5] shadow-[0_0_8px_rgba(229,229,229,0.5)]"></div>
-            TuTi Store Admin
-          </h2>
+    <div className="min-h-screen bg-[black]">
+      <header className="bg-[#374151] px-6 py-4 flex justify-between items-center border-b border-[white]">
+        
+        <div>
+          {!isHome ? (
+            <button 
+              onClick={() => navigate('/dashboard')}
+              className="flex items-center gap-2 text-[white] hover:text-[#f9fafb] transition-colors">
+              <ArrowLeft size={20} />
+              Volver al Home
+            </button>
+          ) : (
+            <h1 className="text-xl font-bold text-[white]">TuTi Admin</h1>
+          )}
         </div>
         
-        <div className="p-4 flex flex-col gap-1 flex-1">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-colors border-l-[3px] ${
-                  isActive
-                    ? 'text-white bg-white/[0.06] font-medium border-[#e5e5e5]'
-                    : 'text-[#888888] border-transparent hover:text-[#fafafa] hover:bg-white/[0.03]'
-                }`}
-              >
-                {React.cloneElement(item.icon, { 
-                  className: isActive ? 'text-[#e5e5e5]' : 'text-current' 
-                })}
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
 
-        <div className="p-4 border-t border-white/[0.06]">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#222222] flex items-center justify-center overflow-hidden">
-              <img src={user?.image} alt={user?.username} className="w-full h-full rounded-full object-cover" />
-            </div>
-            <div className="overflow-hidden">
-              <div className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</div>
-              <div className="text-xs text-[#666666]">{user?.email}</div>
-            </div>
-          </div>
-          <button 
-            onClick={handleLogout}
-            className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg bg-[rgba(248,113,113,0.08)] text-[#f87171] hover:bg-[rgba(248,113,113,0.15)] transition-colors cursor-pointer text-sm font-medium border-none"
-          >
-            <LogOut size={18} />
-            Cerrar Sesión
-          </button>
-        </div>
-      </aside>
+        <button 
+          onClick={handleLogout}
+          className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded transition-colors">
+          <LogOut size={18} />
+          Cerrar Sesion
+        </button>
+      </header>
 
-      {/* Main Content */}
-      <main className="flex-1 p-6 pl-3 overflow-y-auto">
+      {/* Contenido Principal */}
+      <main className="p-6 max-w-7xl mx-auto">
         <Outlet />
       </main>
     </div>
@@ -123,7 +91,7 @@ const DashboardLayout = () => {
 export default DashboardLayout;
 
 
-##Parte 3
+#Parte 3
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 
@@ -206,6 +174,7 @@ const Clientes = () => {
     closeModal();
   };
 
+
   const handleDelete = (id) => {
     if(window.confirm('¿Eliminar cliente?')) {
       setClientes(clientes.filter(c => c.id !== id));
@@ -213,49 +182,53 @@ const Clientes = () => {
   };
 
   return (
-    <div className="animate-fade-in">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-2xl font-semibold mb-1">Clientes</h1>
-          <p className="text-[#888888] text-sm">Listado de usuarios (Mock CRUD)</p>
-        </div>
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Clientes</h1>
+
+        
         <button
-          className="px-5 py-2.5 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer text-sm"
+          className="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded"
           onClick={() => openModal()}
         >
           + Nuevo Cliente
         </button>
       </div>
 
-      <div className="glass p-1">
+
+
+      <div className="bg-[#374151] border border-[transparent] rounded p-4">
         {loading ? (
-          <div className="py-12 text-center text-[#888888]">Cargando clientes...</div>
+          <div className="py-8 text-center text-[white]">Cargando...</div>
         ) : (
-          <div className="overflow-x-auto rounded-xl">
-            <table className="w-full text-left">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Avatar</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Nombre</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Email</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Teléfono</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Ciudad</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Acciones</th>
+                <tr className="border-b border-[#4b5563]">
+                  <th className="p-3 text-sm text-[white] font-semibold">Imagen</th>
+                  <th className="p-3 text-sm text-[white] font-semibold">Nombre</th>
+                  <th className="p-3 text-sm text-[white] font-semibold">Email</th>
+                  <th className="p-3 text-sm text-[white] font-semibold">Teléfono</th>
+                  <th className="p-3 text-sm text-[white] font-semibold">Ciudad</th>
+                  <th className="p-3 text-sm text-[white] font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {clientes.map(cliente => (
-                  <tr key={cliente.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="p-4 border-b border-white/[0.04] text-sm">
-                      <img src={cliente.image} alt={cliente.firstName} className="w-10 h-10 rounded-full bg-white/10" />
+                  <tr key={cliente.id} className="border-b border-[transparent] hover:bg-[#4b5563]">
+                    <td className="p-3">
+                      <img src={cliente.image} alt={cliente.firstName} className="w-10 h-10 rounded-full bg-white" />
                     </td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm font-medium">{cliente.firstName} {cliente.lastName}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{cliente.email}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{cliente.phone}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{cliente.address?.city}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm">
-                      <button className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer mr-2" onClick={() => openModal(cliente)}>Editar</button>
-                      <button className="text-xs px-3 py-1.5 rounded-lg bg-[rgba(248,113,113,0.1)] text-[#f87171] hover:bg-[rgba(248,113,113,0.2)] transition-colors cursor-pointer" onClick={() => handleDelete(cliente.id)}>Eliminar</button>
+                    <td className="p-3 font-bold">{cliente.firstName} {cliente.lastName}</td>
+                    <td className="p-3 text-[white]">{cliente.email}</td>
+                    <td className="p-3 text-[white]">{cliente.phone}</td>
+                    <td className="p-3 text-[white]">{cliente.address?.city}</td>
+                    <td className="p-3">
+
+
+
+                      <button className="px-3 py-1 bg-gray-600 hover:bg-gray-500 rounded text-sm mr-2" onClick={() => openModal(cliente)}>Editar</button>
+                      <button className="px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm text-white" onClick={() => handleDelete(cliente.id)}>Eliminar</button>
                     </td>
                   </tr>
                 ))}
@@ -267,37 +240,41 @@ const Clientes = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="glass w-full max-w-lg p-8 animate-fade-in">
-            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Editar Cliente' : 'Nuevo Cliente'}</h2>
+
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+          <div className="bg-[#374151] border border-[transparent] w-full max-w-lg p-6 rounded shadow-lg">
+            <h2 className="text-xl font-bold mb-4">{editingId ? 'Editar Cliente' : 'Nuevo Cliente'}</h2>
             <form onSubmit={handleSubmit}>
               <div className="flex gap-4">
+
+
                 <div className="mb-4 flex-1">
-                  <label className="block mb-2 text-sm text-[#888888] font-medium">Nombre</label>
-                  <input type="text" name="firstName" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.firstName} onChange={handleInputChange} required />
+                  <label className="block mb-1 text-sm text-[white]">Nombre</label>
+                  <input type="text" name="firstName" className="w-full bg-[#374151] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.firstName} onChange={handleInputChange} required />
                 </div>
                 <div className="mb-4 flex-1">
-                  <label className="block mb-2 text-sm text-[#888888] font-medium">Apellido</label>
-                  <input type="text" name="lastName" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.lastName} onChange={handleInputChange} required />
+                  <label className="block mb-1 text-sm text-[white]">Apellido</label>
+                  <input type="text" name="lastName" className="w-full bg-[#374151] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.lastName} onChange={handleInputChange} required />
                 </div>
               </div>
               <div className="mb-4">
-                <label className="block mb-2 text-sm text-[#888888] font-medium">Email</label>
-                <input type="email" name="email" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.email} onChange={handleInputChange} required />
+                <label className="block mb-1 text-sm text-[white]">Email</label>
+                <input type="email" name="email" className="w-full bg-[#374151] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.email} onChange={handleInputChange} required />
               </div>
               <div className="flex gap-4">
                 <div className="mb-4 flex-1">
-                  <label className="block mb-2 text-sm text-[#888888] font-medium">Teléfono</label>
-                  <input type="text" name="phone" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.phone} onChange={handleInputChange} />
+                  <label className="block mb-1 text-sm text-[white]">Teléfono</label>
+                  <input type="text" name="phone" className="w-full bg-[#374151] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.phone} onChange={handleInputChange} />
                 </div>
                 <div className="mb-4 flex-1">
-                  <label className="block mb-2 text-sm text-[#888888] font-medium">Ciudad</label>
-                  <input type="text" name="city" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.city} onChange={handleInputChange} />
+                  <label className="block mb-1 text-sm text-[white]">Ciudad</label>
+                  <input type="text" name="city" className="w-full bg-[#374151] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.city} onChange={handleInputChange} />
                 </div>
               </div>
-              <div className="flex gap-3 mt-6">
-                <button type="button" className="flex-1 py-3 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer font-medium" onClick={closeModal}>Cancelar</button>
-                <button type="submit" className="flex-1 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer">{editingId ? 'Guardar' : 'Añadir'}</button>
+              
+              <div className="flex gap-2 mt-4">
+                <button type="button" className="flex-1 py-2 bg-gray-600 hover:bg-gray-500 rounded text-white" onClick={closeModal}>Cancelar</button>
+                <button type="submit" className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white">{editingId ? 'Guardar' : 'Añadir'}</button>
               </div>
             </form>
           </div>
@@ -310,56 +287,45 @@ const Clientes = () => {
 export default Clientes;
 
 
-##Parte 4
+#Parte 4
+
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { ArrowRight, Package, Users, ShoppingCart } from 'lucide-react';
+import { Package, Users, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
   const { user } = useAuth();
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className="mb-8">
-        <h1 className="text-3xl font-semibold mb-2">Hola, {user?.firstName}</h1>
-        <p className="text-[#888888]">Bienvenido al panel de administración de TuTi Store.</p>
+        <h1 className="text-2xl font-bold mb-2">Hola, {user?.firstName}</h1>
+        <p className="text-[white]">Selecciona el modulo que deseas administrar</p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Card Productos */}
-        <div className="glass p-7 relative overflow-hidden">
-          <div className="absolute -top-5 -right-5 w-24 h-24 rounded-full bg-gradient-to-br from-white/10 to-transparent"></div>
-          <Package size={32} className="text-[#e5e5e5] mb-4" />
-          <h3 className="text-lg font-semibold mb-3">Gestión de Productos</h3>
-          <p className="text-[#888888] mb-5 leading-relaxed text-sm">Revisa el catálogo de productos disponibles en la tienda TuTi.</p>
-          <Link to="/dashboard/productos" className="inline-flex items-center gap-2 text-[#e5e5e5] font-medium hover:text-white transition-colors text-sm">
-            Ir a Productos <ArrowRight size={16} />
-          </Link>
-        </div>
+        <Link to="/dashboard/productos" className="block p-6 bg-[#374151] rounded border border-[transparent] hover:bg-[gray] transition-colors">
+          <Package size={32} className="text-[white] mb-4" />
+          <h3 className="text-lg font-bold mb-2">Productos</h3>
+          <p className="text-[white] text-sm">Gestionar catalogo</p>
+        </Link>
 
         {/* Card Clientes */}
-        <div className="glass p-7 relative overflow-hidden">
-          <div className="absolute -top-5 -right-5 w-24 h-24 rounded-full bg-gradient-to-br from-[rgba(163,230,53,0.15)] to-transparent"></div>
-          <Users size={32} className="text-[#a3e635] mb-4" />
-          <h3 className="text-lg font-semibold mb-3">Gestión de Clientes</h3>
-          <p className="text-[#888888] mb-5 leading-relaxed text-sm">Controla los usuarios registrados en la plataforma.</p>
-          <Link to="/dashboard/clientes" className="inline-flex items-center gap-2 text-[#a3e635] font-medium hover:brightness-125 transition-all text-sm">
-            Ir a Clientes <ArrowRight size={16} />
-          </Link>
-        </div>
+        <Link to="/dashboard/clientes" className="block p-6 bg-[#374151] rounded border border-[transparent] hover:bg-[gray] transition-colors">
+          <Users size={32} className="text-[white] mb-4" />
+          <h3 className="text-lg font-bold mb-2">Clientes</h3>
+          <p className="text-[white] text-sm">Gestionar usuarios</p>
+        </Link>
 
         {/* Card Pedidos */}
-        <div className="glass p-7 relative overflow-hidden">
-          <div className="absolute -top-5 -right-5 w-24 h-24 rounded-full bg-gradient-to-br from-[rgba(251,191,36,0.15)] to-transparent"></div>
-          <ShoppingCart size={32} className="text-[#fbbf24] mb-4" />
-          <h3 className="text-lg font-semibold mb-3">Gestión de Pedidos</h3>
-          <p className="text-[#888888] mb-5 leading-relaxed text-sm">Administra los carritos de compras y pedidos recientes.</p>
-          <Link to="/dashboard/pedidos" className="inline-flex items-center gap-2 text-[#fbbf24] font-medium hover:brightness-125 transition-all text-sm">
-            Ir a Pedidos <ArrowRight size={16} />
-          </Link>
-        </div>
+        <Link to="/dashboard/pedidos" className="block p-6 bg-[#374151] rounded border border-[transparent] hover:bg-[gray] transition-colors">
+          <ShoppingCart size={32} className="text-[white] mb-4" />
+          <h3 className="text-lg font-bold mb-2">Pedidos</h3>
+          <p className="text-[white] text-sm">Gestionar carritos</p>
+        </Link>
 
       </div>
     </div>
@@ -368,12 +334,12 @@ const Dashboard = () => {
 
 export default Dashboard;
 
-##Parte 5 
+
+#Parte 5 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
-import { LogIn, User, Lock } from 'lucide-react';
 
 const Login = () => {
   const [username, setUsername] = useState('emilys');
@@ -400,63 +366,45 @@ const Login = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#111111] to-[#1a1a1a]">
-      <div className="glass p-10 w-full max-w-md text-center animate-fade-in">
-        <div className="mb-8">
-          <div className="inline-flex p-4 rounded-full bg-white/[0.06] mb-4">
-            <LogIn size={40} className="text-[#e5e5e5]" />
-          </div>
-          <h2 className="text-2xl font-semibold mb-2">Bienvenido a TuTi</h2>
-          <p className="text-[#888888]">Inicia sesión con credenciales DummyJSON</p>
-        </div>
+    <div className="flex items-center justify-center min-h-screen bg-[black]">
+      <div className="bg-[#1f2937] p-8 w-full max-w-md border border-[#4b5563] rounded shadow-lg">
+        <h2 className="text-xl font-bold mb-6 text-center text-white">Login TuTi</h2>
 
         {error && (
-          <div className="bg-[rgba(248,113,113,0.1)] text-[#f87171] px-4 py-3 rounded-lg mb-6 text-sm border border-[rgba(248,113,113,0.2)]">
+          <div className="bg-red-900 text-red-200 text-center px-4 py-2 rounded mb-4 text-sm">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="text-left">
-          <div className="mb-5">
-            <label className="block mb-2 text-sm text-[#888888] font-medium">Usuario</label>
-            <div className="relative">
-              <div className="absolute top-1/2 -translate-y-1/2 left-3 text-[#666666]">
-                <User size={18} />
-              </div>
-              <input
-                type="text"
-                className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] pl-10 pr-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors"
-                placeholder="emilys"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4">
+            <label className="block mb-1 text-sm text-[white]">Usuario</label>
+            <input
+              type="text"
+              className="w-full bg-[#1f2937] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
           </div>
 
-          <div className="mb-5">
-            <label className="block mb-2 text-sm text-[#888888] font-medium">Contraseña</label>
-            <div className="relative">
-              <div className="absolute top-1/2 -translate-y-1/2 left-3 text-[#666666]">
-                <Lock size={18} />
-              </div>
-              <input
-                type="password"
-                className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] pl-10 pr-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors"
-                placeholder="emilyspass"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+          <div className="mb-6">
+            <label className="block mb-1 text-sm text-[white]">Contraseña</label>
+            <input
+              type="password"
+              className="w-full bg-[#1f2937] border border-[#4b5563] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </div>
 
           <button
             type="submit"
-            className="w-full mt-3 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer disabled:opacity-50"
+            className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold disabled:opacity-50"
             disabled={loading}
           >
-            {loading ? 'Iniciando...' : 'Iniciar Sesión'}
+            {loading ? 'Iniciando...' : 'Entrar'}
           </button>
         </form>
       </div>
@@ -466,7 +414,8 @@ const Login = () => {
 
 export default Login;
 
-##Parte 6
+#Parte 6 
+
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 
@@ -510,7 +459,6 @@ const Pedidos = () => {
   const openModal = (pedido = null) => {
     if (pedido) {
       setEditingId(pedido.id);
-      // Para simplificar la edición en este mock, usamos el primer producto del carrito
       const mainProduct = pedido.products?.[0];
       setFormData({
         userId: pedido.userId,
@@ -532,13 +480,12 @@ const Pedidos = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    // Buscar el producto seleccionado para calcular totales
     const product = availableProducts.find(p => p.id === Number(formData.productId));
     if (!product) return alert('Por favor, selecciona un producto válido.');
 
     const qty = Number(formData.quantity);
     const total = product.price * qty;
-    const discountedTotal = Number((total * 0.9).toFixed(2)); // Mock 10% descuento
+    const discountedTotal = Number((total * 0.9).toFixed(2));
 
     const cartData = {
       userId: Number(formData.userId),
@@ -576,51 +523,47 @@ const Pedidos = () => {
   };
 
   return (
-    <div className="animate-fade-in">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-2xl font-semibold mb-1">Pedidos</h1>
-          <p className="text-[#888888] text-sm">Listado de carritos de compras (Mock CRUD)</p>
-        </div>
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Pedidos</h1>
         <button
-          className="px-5 py-2.5 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer text-sm"
-          onClick={() => openModal()}
-        >
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded"
+          onClick={() => openModal()}>
           + Nuevo Pedido
         </button>
       </div>
 
-      <div className="glass p-1">
+      <div className="bg-[#374151] border border-[#4b5563] rounded p-4">
         {loading ? (
-          <div className="py-12 text-center text-[#888888]">Cargando pedidos...</div>
+          <div className="py-8 text-center text-[#9ca3af]">Cargando...</div>
         ) : (
-          <div className="overflow-x-auto rounded-xl">
-            <table className="w-full text-left">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">ID Pedido</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">ID Usuario</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Productos</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Cantidad</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Precio Original</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Con Descuento</th>
-                  <th className="uppercase text-xs font-semibold text-[#666666] tracking-wider p-4 border-b border-white/[0.06] bg-white/[0.02]">Acciones</th>
+                <tr className="border-b border-[#4b5563]">
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">ID</th>
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">Usuario</th>
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">Productos</th>
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">Cant</th>
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">Original</th>
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">Con Descuento</th>
+                  <th className="p-3 text-sm text-[#9ca3af] font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {pedidos.map(pedido => (
-                  <tr key={pedido.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="p-4 border-b border-white/[0.04] text-sm font-semibold text-[#e5e5e5]">#{pedido.id}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{pedido.userId}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888] max-w-[200px] truncate" title={pedido.products?.map(p => p.title).join(', ')}>
+                  <tr key={pedido.id} className="border-b border-[transparent] hover:bg-[#4b5563]">
+                    <td className="p-3 font-bold">#{pedido.id}</td>
+                    <td className="p-3 text-[white]">{pedido.userId}</td>
+                    <td className="p-3 text-[white] max-w-[200px] truncate" title={pedido.products?.map(p => p.title).join(', ')}>
                       {pedido.products?.map(p => p.title).join(', ') || 'N/A'}
                     </td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm text-[#888888]">{pedido.totalQuantity}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm line-through text-[#666666]">${pedido.total}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm font-semibold text-[#a3e635]">${pedido.discountedTotal}</td>
-                    <td className="p-4 border-b border-white/[0.04] text-sm">
-                      <button className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer mr-2" onClick={() => openModal(pedido)}>Editar</button>
-                      <button className="text-xs px-3 py-1.5 rounded-lg bg-[rgba(248,113,113,0.1)] text-[#f87171] hover:bg-[rgba(248,113,113,0.2)] transition-colors cursor-pointer" onClick={() => handleDelete(pedido.id)}>Eliminar</button>
+                    <td className="p-3 text-[white]">{pedido.totalQuantity}</td>
+                    <td className="p-3 text-[white]">${pedido.total}</td>
+                    <td className="p-3 text-[white] font-bold">${pedido.discountedTotal}</td>
+                    <td className="p-3">
+                      <button className="px-3 py-1 bg-gray-600 hover:bg-gray-500 rounded text-sm mr-2" onClick={() => openModal(pedido)}>Editar</button>
+                      <button className="px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm text-white" onClick={() => handleDelete(pedido.id)}>Eliminar</button>
                     </td>
                   </tr>
                 ))}
@@ -632,20 +575,22 @@ const Pedidos = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="glass w-full max-w-lg p-8 animate-fade-in">
-            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Editar Pedido' : 'Nuevo Pedido'}</h2>
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+          <div className="bg-[#1f2937] border border-[#4b5563] w-full max-w-lg p-6 rounded shadow-lg">
+            <h2 className="text-xl font-bold mb-4">{editingId ? 'Editar Pedido' : 'Nuevo Pedido'}</h2>
             <form onSubmit={handleSubmit}>
               <div className="mb-4">
-                <label className="block mb-2 text-sm text-[#888888] font-medium">ID del Usuario</label>
-                <input type="number" name="userId" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.userId} onChange={handleInputChange} required />
+
+
+                <label className="block mb-1 text-sm text-[white]">ID del Usuario</label>
+                <input type="number" name="userId" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.userId} onChange={handleInputChange} required />
               </div>
               
               <div className="mb-4">
-                <label className="block mb-2 text-sm text-[#888888] font-medium">Producto</label>
+                <label className="block mb-1 text-sm text-[white]">Producto</label>
                 <select 
                   name="productId" 
-                  className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors [&>option]:bg-[#1a1a1a]"
+                  className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500"
                   value={formData.productId} 
                   onChange={handleInputChange} 
                   required
@@ -660,15 +605,13 @@ const Pedidos = () => {
               </div>
 
               <div className="mb-4">
-                <label className="block mb-2 text-sm text-[#888888] font-medium">Cantidad</label>
-                <input type="number" min="1" name="quantity" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.quantity} onChange={handleInputChange} required />
+                <label className="block mb-1 text-sm text-[white]">Cantidad</label>
+                <input type="number" min="1" name="quantity" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.quantity} onChange={handleInputChange} required />
               </div>
               
-              <p className="text-[#666666] text-xs mt-2 mb-2">* El total y descuento (10%) se calcularán automáticamente basados en el precio del producto.</p>
-              
-              <div className="flex gap-3 mt-6">
-                <button type="button" className="flex-1 py-3 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer font-medium" onClick={closeModal}>Cancelar</button>
-                <button type="submit" className="flex-1 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer">{editingId ? 'Guardar' : 'Crear'}</button>
+              <div className="flex gap-2">
+                <button type="button" className="flex-1 py-2 bg-gray-600 hover:bg-gray-500 rounded text-white" onClick={closeModal}>Cancelar</button>
+                <button type="submit" className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white">{editingId ? 'Guardar' : 'Crear'}</button>
               </div>
             </form>
           </div>
@@ -681,8 +624,7 @@ const Pedidos = () => {
 export default Pedidos;
 
 
-
-##Parte 7 
+#Parte 7 
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 
@@ -714,7 +656,6 @@ const Productos = () => {
     fetchProductos();
   }, []);
 
-  // Handlers del formulario
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -764,20 +705,17 @@ const Productos = () => {
   };
 
   const handleDelete = (id) => {
-    if(window.confirm('¿Estás seguro de eliminar este producto?')) {
+    if(window.confirm('¿Eliminar producto?')) {
       setProductos(productos.filter(p => p.id !== id));
     }
   };
 
   return (
-    <div className="animate-fade-in">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-2xl font-semibold mb-1">Productos</h1>
-          <p className="text-[#888888] text-sm">Catálogo de productos (Mock CRUD)</p>
-        </div>
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Productos</h1>
         <button
-          className="px-5 py-2.5 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer text-sm"
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded"
           onClick={() => openModal()}
         >
           + Nuevo Producto
@@ -785,37 +723,35 @@ const Productos = () => {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-[#888888]">Cargando productos...</div>
+        <div className="py-8 text-center text-[#9ca3af]">Cargando...</div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {productos.map(producto => (
-            <div key={producto.id} className="glass overflow-hidden flex flex-col">
-              <div className="h-48 bg-white/[0.03] flex items-center justify-center p-4">
+            <div key={producto.id} className="bg-[#374151] border border-[transparent] rounded flex flex-col">
+              <div className="h-40 bg-white flex items-center justify-center p-2 rounded-t">
                 <img src={producto.thumbnail} alt={producto.title} className="max-w-full max-h-full object-contain" />
               </div>
-              <div className="p-5 flex-1 flex flex-col">
+              <div className="p-4 flex-1 flex flex-col">
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="text-sm font-semibold leading-tight">{producto.title}</h3>
-                  <span className="bg-[rgba(163,230,53,0.1)] text-[#a3e635] text-xs font-semibold px-2 py-0.5 rounded ml-2 whitespace-nowrap">
-                    ${producto.price}
-                  </span>
+                  <h3 className="font-bold text-sm truncate pr-2">{producto.title}</h3>
+                  <span className="text-white font-bold text-sm">${producto.price}</span>
                 </div>
-                <p className="text-[#888888] text-xs flex-1 mb-3 leading-relaxed">
-                  {producto.description.substring(0, 80)}...
+                <p className="text-[white] text-xs flex-1 mb-4">
+                  {producto.description.substring(0, 60)}...
                 </p>
-                <div className="flex justify-between text-xs text-[#666666] mb-4">
+                <div className="flex justify-between text-xs text-[white] mb-4">
                   <span>Stock: {producto.stock}</span>
-                  <span>⭐ {producto.rating}</span>
+                  <span>R: {producto.rating}</span>
                 </div>
-                <div className="flex gap-2 mt-auto">
+                <div className="flex gap-2">
                   <button
-                    className="flex-1 py-2 text-xs rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer"
+                    className="flex-1 py-1 bg-gray-600 hover:bg-gray-500 rounded text-sm"
                     onClick={() => openModal(producto)}
                   >
                     Editar
                   </button>
                   <button
-                    className="flex-1 py-2 text-xs rounded-lg bg-[rgba(248,113,113,0.1)] text-[#f87171] hover:bg-[rgba(248,113,113,0.2)] transition-colors cursor-pointer"
+                    className="flex-1 py-1 bg-red-600 hover:bg-red-700 rounded text-sm text-white"
                     onClick={() => handleDelete(producto.id)}
                   >
                     Eliminar
@@ -829,31 +765,33 @@ const Productos = () => {
 
       {/* Modal Form */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="glass w-full max-w-lg p-8 animate-fade-in">
-            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Editar Producto' : 'Añadir Producto'}</h2>
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+          <div className="bg-[#1f2937] border border-[transparent] w-full max-w-lg p-6 rounded shadow-lg">
+            <h2 className="text-xl font-bold mb-4">{editingId ? 'Editar Producto' : 'Añadir Producto'}</h2>
             <form onSubmit={handleSubmit}>
+
+
               <div className="mb-4">
-                <label className="block mb-2 text-sm text-[#888888] font-medium">Título</label>
-                <input type="text" name="title" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.title} onChange={handleInputChange} required />
+                <label className="block mb-1 text-sm text-[white]">Titulo</label>
+                <input type="text" name="title" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.title} onChange={handleInputChange} required />
               </div>
               <div className="flex gap-4">
                 <div className="mb-4 flex-1">
-                  <label className="block mb-2 text-sm text-[#888888] font-medium">Precio ($)</label>
-                  <input type="number" step="0.01" name="price" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.price} onChange={handleInputChange} required />
+                  <label className="block mb-1 text-sm text-[white]">Precio ($)</label>
+                  <input type="number" step="0.01" name="price" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.price} onChange={handleInputChange} required />
                 </div>
                 <div className="mb-4 flex-1">
-                  <label className="block mb-2 text-sm text-[#888888] font-medium">Stock</label>
-                  <input type="number" name="stock" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors" value={formData.stock} onChange={handleInputChange} required />
+                  <label className="block mb-1 text-sm text-[white]">Stock</label>
+                  <input type="number" name="stock" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.stock} onChange={handleInputChange} required />
                 </div>
               </div>
               <div className="mb-4">
-                <label className="block mb-2 text-sm text-[#888888] font-medium">Descripción</label>
-                <textarea name="description" rows="3" className="w-full bg-white/[0.04] border border-white/[0.08] text-[#fafafa] px-4 py-3 rounded-lg focus:outline-none focus:border-white/20 transition-colors resize-none" value={formData.description} onChange={handleInputChange} required></textarea>
+                <label className="block mb-1 text-sm text-[white]">Descripcion</label>
+                <textarea name="description" rows="3" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500 resize-none" value={formData.description} onChange={handleInputChange} required></textarea>
               </div>
-              <div className="flex gap-3 mt-6">
-                <button type="button" className="flex-1 py-3 rounded-lg bg-white/[0.06] text-[#e5e5e5] hover:bg-white/[0.12] transition-colors cursor-pointer font-medium" onClick={closeModal}>Cancelar</button>
-                <button type="submit" className="flex-1 py-3 rounded-lg font-medium text-[#111111] bg-[#e5e5e5] hover:bg-white transition-colors cursor-pointer">{editingId ? 'Guardar Cambios' : 'Añadir'}</button>
+              <div className="flex gap-2 mt-4">
+                <button type="button" className="flex-1 py-2 bg-gray-600 hover:bg-gray-500 rounded text-white" onClick={closeModal}>Cancelar</button>
+                <button type="submit" className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white">{editingId ? 'Guardar' : 'Añadir'}</button>
               </div>
             </form>
           </div>
@@ -865,26 +803,20 @@ const Productos = () => {
 
 export default Productos;
 
-##Parte 8
+
+#Parte 8 
+
 import axios from 'axios';
 
 const api = axios.create({
   baseURL: 'https://dummyjson.com',
 });
 
-// Interceptor para agregar token (opcional, dummyjson permite GETs sin token)
-api.interceptors.request.use((config) => {
-  const user = JSON.parse(localStorage.getItem('user'));
-  if (user && user.token) {
-    config.headers.Authorization = `Bearer ${user.token}`;
-  }
-  return config;
-});
 
 export default api;
 
 
-##Parte 9
+#Parte 9 
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -918,8 +850,8 @@ function AppRoutes() {
           <ProtectedRoute>
             <DashboardLayout />
           </ProtectedRoute>
-        }
-      >
+        }>
+          
         <Route index element={<Dashboard />} />
         <Route path="productos" element={<Productos />} />
         <Route path="clientes" element={<Clientes />} />
@@ -942,35 +874,4 @@ function App() {
 }
 
 export default App;
-
-
-##Parte 10
-      "name": "fronted-tuti",
-      "version": "0.0.0",
-      "dependencies": {
-        "axios": "^1.19.0",
-        "lucide-react": "^1.28.0",
-        "react": "^19.2.8",
-        "react-dom": "^19.2.8",
-        "react-router-dom": "^7.18.2"
-      },
-      "devDependencies": {
-        "@tailwindcss/vite": "^4.3.3",
-        "@types/react": "^19.2.17",
-        "@types/react-dom": "^19.2.3",
-        "@vitejs/plugin-react": "^6.0.4",
-        "oxlint": "^1.75.0",
-        "tailwindcss": "^4.3.3",
-        "vite": "^8.2.0"
-      }
-
-##Parte 12
-{
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
-}
 
