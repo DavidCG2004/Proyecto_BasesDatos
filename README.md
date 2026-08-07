@@ -421,7 +421,6 @@ import api from '../api';
 
 const Pedidos = () => {
   const [pedidos, setPedidos] = useState([]);
-  const [availableProducts, setAvailableProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Estados para CRUD
@@ -429,19 +428,16 @@ const Pedidos = () => {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
     userId: '',
-    productId: '',
-    quantity: 1
+    productName: '',
+    quantity: 1,
+    total: ''
   });
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cartsRes, productsRes] = await Promise.all([
-          api.get('/carts'),
-          api.get('/products?limit=100') // Obtener suficientes productos para el selector
-        ]);
-        setPedidos(cartsRes.data.carts);
-        setAvailableProducts(productsRes.data.products);
+        const response = await api.get('/carts');
+        setPedidos(response.data.carts);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -462,12 +458,13 @@ const Pedidos = () => {
       const mainProduct = pedido.products?.[0];
       setFormData({
         userId: pedido.userId,
-        productId: mainProduct?.id || '',
-        quantity: mainProduct?.quantity || 1
+        productName: mainProduct?.title || '',
+        quantity: mainProduct?.quantity || 1,
+        total: pedido.total || ''
       });
     } else {
       setEditingId(null);
-      setFormData({ userId: '', productId: '', quantity: 1 });
+      setFormData({ userId: '', productName: '', quantity: 1, total: '' });
     }
     setIsModalOpen(true);
   };
@@ -479,12 +476,9 @@ const Pedidos = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    const product = availableProducts.find(p => p.id === Number(formData.productId));
-    if (!product) return alert('Por favor, selecciona un producto válido.');
 
     const qty = Number(formData.quantity);
-    const total = product.price * qty;
+    const total = Number(formData.total);
     const discountedTotal = Number((total * 0.9).toFixed(2));
 
     const cartData = {
@@ -495,14 +489,11 @@ const Pedidos = () => {
       discountedTotal: discountedTotal,
       products: [
         {
-          id: product.id,
-          title: product.title,
-          price: product.price,
+          id: Date.now(),
+          title: formData.productName,
           quantity: qty,
           total: total,
-          discountPercentage: 10,
-          discountedTotal: discountedTotal,
-          thumbnail: product.thumbnail
+          discountedTotal: discountedTotal
         }
       ]
     };
@@ -587,21 +578,13 @@ const Pedidos = () => {
               </div>
               
               <div className="mb-4">
-                <label className="block mb-1 text-sm text-[white]">Producto</label>
-                <select 
-                  name="productId" 
-                  className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500"
-                  value={formData.productId} 
-                  onChange={handleInputChange} 
-                  required
-                >
-                  <option value="" disabled>Selecciona un producto...</option>
-                  {availableProducts.map(product => (
-                    <option key={product.id} value={product.id}>
-                      {product.title} (${product.price})
-                    </option>
-                  ))}
-                </select>
+                <label className="block mb-1 text-sm text-[white]">Nombre del Producto</label>
+                <input type="text" name="productName" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.productName} onChange={handleInputChange} placeholder="Ej: Laptop HP 15" required />
+              </div>
+
+              <div className="mb-4">
+                <label className="block mb-1 text-sm text-[white]">Precio Total ($)</label>
+                <input type="number" step="0.01" name="total" className="w-full bg-[#374151] border border-[transparent] text-white px-3 py-2 rounded focus:outline-none focus:border-blue-500" value={formData.total} onChange={handleInputChange} placeholder="Ej: 150.00" required />
               </div>
 
               <div className="mb-4">
@@ -622,6 +605,7 @@ const Pedidos = () => {
 };
 
 export default Pedidos;
+
 
 
 #Parte 7 
